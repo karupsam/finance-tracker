@@ -1,0 +1,96 @@
+# -----------------------------------------------------------------------------
+# Common Ignored Files
+# -----------------------------------------------------------------------------
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+.direnv
+
+# Dependencies (placed in project subfolders)
+/node_modules
+/venv
+/env
+*/node_modules
+
+# IDE/Editor specific files
+.idea/
+.vscode/
+*.swp
+*~
+
+# Environment Variable store for API keys
+.env
+*.env
+**/venv
+---
+# 🐍 Python Specific Files (Applied across all subfolders)
+# -----------------------------------------------------------------------------
+
+# Compiled source
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+.pytest_cache/
+# Bytecode (Jython, etc.)
+*.class
+
+# Distribution / Build
+/dist
+/build
+/wheels/
+*.egg-info/
+.coverage
+
+# Testing
+/.pytest_cache
+
+# Virtual environment (usually named venv or env)
+# We list specific common names to ensure they are ignored even if not placed
+# directly in the root, though they are usually in subfolders.
+venv/
+env/
+
+---
+# 🌐 TypeScript / JavaScript Specific Files (Applied across all subfolders)
+# -----------------------------------------------------------------------------
+
+# Compiled output
+/dist
+/build
+/out
+/es
+/esm
+/lib
+/temp
+
+# TypeScript cache and map files
+*.tsbuildinfo
+*.js.map
+
+# node-gyp
+.node_repl_history
+
+# Package managers
+pnpm-lock.yaml
+
+# Runtime data
+# TypeScript projects often run compiled JS output, so we ignore common output extensions
+
+# Claude
+.claude
+.scannerwork
+# Note: If your TypeScript source files are in a specific subfolder (e.g., `src/`) and
+# you compile them to the root or sibling folders, adjust the JS ignore pattern
+# accordingly. Since this is a monorepo, the build artifacts (`/dist`, `/build`)
+# usually reside within the project subfolders.
+
+*/finance.db
