@@ -4,7 +4,7 @@ import models, database
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func
 from typing import List, Optional
-from datetime import date
+from datetime import date, datetime, timedelta
 
 router = APIRouter(
     prefix="/dashboard",
@@ -94,11 +94,16 @@ def get_dashboard_summary(db: Session = Depends(database.get_db)):
         .limit(10)\
         .all()
 
-    # Expenses by Category (sum of all negative transactions grouped by category)
+    # Expenses by Category (sum of all negative transactions grouped by category, LAST 6 MONTHS)
+    six_months_ago = datetime.utcnow().date() - timedelta(days=180)
+
     expenses_by_cat = db.query(
         func.coalesce(models.Transaction.category, 'Uncategorized').label('category'),
         func.sum(func.abs(models.Transaction.amount)).label('total')
-    ).filter(models.Transaction.amount < 0)\
+    ).filter(
+        models.Transaction.amount < 0,
+        models.Transaction.date >= six_months_ago
+    )\
      .group_by(models.Transaction.category)\
      .all()
     

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from typing import List, Optional
 from datetime import date, datetime
 import models, database
@@ -75,6 +75,9 @@ def read_transactions(
     skip: int = 0, 
     limit: int = 100, 
     account_id: Optional[int] = None,
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+    search: Optional[str] = None,
     db: Session = Depends(database.get_db)
 ):
     query = db.query(models.Transaction)
@@ -82,6 +85,22 @@ def read_transactions(
     # Filter by account if specified
     if account_id:
         query = query.join(models.BankStatement).filter(models.BankStatement.account_id == account_id)
+        
+    # Date filtering
+    if start_date:
+        query = query.filter(models.Transaction.date >= start_date)
+    if end_date:
+        query = query.filter(models.Transaction.date <= end_date)
+        
+    # Search filtering (Description or Category)
+    if search:
+        search_filter = f"%{search}%"
+        query = query.filter(
+            or_(
+                models.Transaction.description.ilike(search_filter),
+                models.Transaction.category.ilike(search_filter)
+            )
+        )
     
     transactions = query.order_by(models.Transaction.date.desc()).offset(skip).limit(limit).all()
     
@@ -383,8 +402,8 @@ def get_monthly_summary(db: Session = Depends(database.get_db)):
     result = list(summary.values())
     result.sort(key=lambda x: x["sort_key"])
     
-    # Return last 12 months
-    return result[-12:]
+    # Return last 6 months
+    return result[-6:]
 
 class BalanceUpdate(BaseModel):
     balance: float

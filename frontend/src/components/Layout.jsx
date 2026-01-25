@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Wallet, Building2, CreditCard, TrendingUp, Layers } from 'lucide-react';
+import ChatWidget from './ChatWidget';
 
 const Layout = ({ children }) => {
     const location = useLocation();
@@ -46,6 +47,8 @@ const Layout = ({ children }) => {
                     {children}
                 </div>
             </div>
+
+            <ChatWidget />
         </div>
     );
 };

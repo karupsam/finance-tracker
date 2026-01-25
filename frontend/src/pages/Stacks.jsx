@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Plus, Trash2, TrendingUp, TrendingDown, RefreshCw, Search } from 'lucide-react';
+import { Plus, Trash2, TrendingUp, TrendingDown, RefreshCw, Search, Pencil } from 'lucide-react';
 
 const Stacks = () => {
     const [investments, setInvestments] = useState([]);
@@ -15,6 +15,8 @@ const Stacks = () => {
     const [searchResults, setSearchResults] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+
     const [exchangeRate, setExchangeRate] = useState(1.5); // Default fallback
 
     const fetchInvestments = async () => {
@@ -78,6 +80,39 @@ const Stacks = () => {
         }
     };
 
+    const handleDelete = async (id) => {
+        try {
+            await axios.delete(`http://localhost:8000/stacks/${id}`);
+            fetchInvestments();
+        } catch (error) {
+            console.error('Error deleting investment:', error);
+        }
+    };
+
+    const handleEdit = (inv) => {
+        setFormData({
+            symbol: inv.symbol,
+            quantity: inv.quantity,
+            purchase_price: inv.purchase_price,
+            current_price: inv.current_price || '',
+            currency: inv.currency || 'AUD'
+        });
+        setEditingId(inv.id);
+        // Scroll to form
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleCancelEdit = () => {
+        setFormData({
+            symbol: '',
+            quantity: '',
+            purchase_price: '',
+            current_price: '',
+            currency: 'AUD'
+        });
+        setEditingId(null);
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
@@ -87,7 +122,16 @@ const Stacks = () => {
                 purchase_price: parseFloat(formData.purchase_price),
                 current_price: formData.current_price ? parseFloat(formData.current_price) : null
             };
-            await axios.post('http://localhost:8000/stacks/', payload);
+
+            if (editingId) {
+                // Update existing
+                await axios.put(`http://localhost:8000/stacks/${editingId}`, payload);
+                setEditingId(null);
+            } else {
+                // Create new
+                await axios.post('http://localhost:8000/stacks/', payload);
+            }
+
             fetchInvestments();
             setFormData({
                 symbol: '',
@@ -97,19 +141,12 @@ const Stacks = () => {
                 currency: 'AUD'
             });
         } catch (error) {
-            console.error('Error creating investment:', error);
-            alert('Failed to create investment. Please check your inputs.');
+            console.error('Error saving investment:', error);
+            alert('Failed to save investment. Please check your inputs.');
         }
     };
 
-    const handleDelete = async (id) => {
-        try {
-            await axios.delete(`http://localhost:8000/stacks/${id}`);
-            fetchInvestments();
-        } catch (error) {
-            console.error('Error deleting investment:', error);
-        }
-    };
+    // ... existing handleDelete ...
 
     return (
         <div className="space-y-6">
@@ -128,7 +165,7 @@ const Stacks = () => {
 
             {/* Input Form */}
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <h3 className="text-lg font-semibold mb-4">Add Position</h3>
+                <h3 className="text-lg font-semibold mb-4">{editingId ? 'Edit Position' : 'Add Position'}</h3>
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-6 gap-4 items-start">
                     <div className="relative">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Symbol</label>
@@ -189,6 +226,7 @@ const Stacks = () => {
                         />
                     </div>
                     <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Current Price</label>
                         <input
                             type="number"
                             step="0.01"
@@ -209,13 +247,24 @@ const Stacks = () => {
                             <option value="USD">USD</option>
                         </select>
                     </div>
-                    <button
-                        type="submit"
-                        className="mt-6 flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors h-[42px]"
-                    >
-                        <Plus className="w-5 h-5 mr-1" />
-                        Add
-                    </button>
+                    <div className="mt-6 flex items-center space-x-2">
+                        <button
+                            type="submit"
+                            className="flex-1 flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors h-[42px]"
+                        >
+                            {editingId ? <Pencil className="w-5 h-5 mr-1" /> : <Plus className="w-5 h-5 mr-1" />}
+                            {editingId ? 'Update' : 'Add'}
+                        </button>
+                        {editingId && (
+                            <button
+                                type="button"
+                                onClick={handleCancelEdit}
+                                className="flex-none px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors h-[42px]"
+                            >
+                                Cancel
+                            </button>
+                        )}
+                    </div>
                 </form>
             </div>
 
@@ -266,6 +315,12 @@ const Stacks = () => {
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button
+                                            onClick={() => handleEdit(inv)}
+                                            className="text-indigo-600 hover:text-indigo-900 mr-3"
+                                        >
+                                            <Pencil className="w-4 h-4" />
+                                        </button>
                                         <button
                                             onClick={() => handleDelete(inv.id)}
                                             className="text-red-600 hover:text-red-900"

@@ -24,6 +24,7 @@ const Cashflow = () => {
     const [recurringIncome, setRecurringIncome] = useState([]);
     const [newIncome, setNewIncome] = useState({ category: 'Self', amount: '', custom_name: '' });
     const [filterAccountId, setFilterAccountId] = useState('');
+    const [filterMonth, setFilterMonth] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [isUploading, setIsUploading] = useState(false);
     const [statements, setStatements] = useState([]);
@@ -328,7 +329,7 @@ const Cashflow = () => {
                 <div className="space-y-4">
                     {/* Filters and Search */}
                     <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Account</label>
                                 <select
@@ -343,6 +344,27 @@ const Cashflow = () => {
                                     {accounts.map((acc) => (
                                         <option key={acc.id} value={acc.id}>{acc.name}</option>
                                     ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Month</label>
+                                <select
+                                    value={filterMonth}
+                                    onChange={(e) => setFilterMonth(e.target.value)}
+                                    className="w-full rounded-lg border-gray-300 border p-2 focus:ring-2 focus:ring-indigo-500"
+                                >
+                                    <option value="">All Months</option>
+                                    {[...new Set(transactions.map(tx => tx.date.substring(0, 7)))]
+                                        .sort().reverse()
+                                        .map((month) => {
+                                            const [year, m] = month.split('-');
+                                            const dateObj = new Date(year, m - 1);
+                                            return (
+                                                <option key={month} value={month}>
+                                                    {dateObj.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                                                </option>
+                                            );
+                                        })}
                                 </select>
                             </div>
                             <div>
@@ -388,7 +410,11 @@ const Cashflow = () => {
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {transactions
-                                    .filter(tx => tx.description.toLowerCase().includes(searchQuery.toLowerCase()))
+                                    .filter(tx => {
+                                        const matchesSearch = tx.description.toLowerCase().includes(searchQuery.toLowerCase());
+                                        const matchesMonth = filterMonth ? tx.date.startsWith(filterMonth) : true;
+                                        return matchesSearch && matchesMonth;
+                                    })
                                     .sort((a, b) => {
                                         if (!sortConfig.key) return 0;
                                         let aValue = a[sortConfig.key];
